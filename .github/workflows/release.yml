@@ -1,8 +1,8 @@
 name: Release
 
 # A `v*.*.*` tag builds and attests the archives, publishes the GitHub release, then packages that
-# release as the container image and the Homebrew formula. The two packaging workflows are called
-# with `needs:` because a release created with GITHUB_TOKEN never fires `release: published`.
+# release as the container image and the Homebrew formula. The two packaging workflows are started
+# from here because a release created with GITHUB_TOKEN never fires `release: published`.
 
 on:
   push:
@@ -131,9 +131,12 @@ jobs:
   homebrew-tap:
     name: update Homebrew tap
     needs: github-release
+    runs-on: ubuntu-24.04
     permissions:
-      contents: read
-    secrets: inherit
-    uses: ./.github/workflows/homebrew-tap.yml
-    with:
-      tag: ${{ needs.github-release.outputs.tag }}
+      actions: write
+    steps:
+      # The tap's key is for main's workflows alone, and this run is a tag's.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.github-release.outputs.tag }}
+        run: gh workflow run homebrew-tap.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
