@@ -1,15 +1,11 @@
 name: Homebrew tap
 
-# Points dekopon-agents/homebrew-tap's Formula/cassette.rb at a published release, with a
-# token from the org-wide dekopon-release App (org secrets DEKOPON_RELEASE_APP_ID/_KEY). Without
-# them it skips with a warning instead of failing a release that already published.
+# Points dekopon-agents/homebrew-tap's Formula/cassette.rb at a published release, with a token
+# from the org-wide dekopon-release App. Its key is in this repository's environment `release`,
+# which only main's workflows are given, so release.yml dispatches this on main. Without the key it
+# skips with a warning instead of failing a release that already published.
 
 on:
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -31,6 +27,9 @@ jobs:
   formula:
     name: update the cassette formula
     runs-on: ubuntu-24.04
+    environment: # the release App's key, given to main alone
+      name: release
+      deployment: false
     steps:
       - name: Check tap credentials
         id: credential
